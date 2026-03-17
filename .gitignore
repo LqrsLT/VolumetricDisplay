@@ -1,0 +1,20 @@
+# ESP-IDF build output
+build/
+sdkconfig
+sdkconfig.old
+
+# Component manager downloads (reproducible from idf_component.yml)
+managed_components/
+dependencies.lock
+
+# CMake cache
+.cache/
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# System
+.DS_Store

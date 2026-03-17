@@ -1,0 +1,6 @@
+## IDF Component Manager Manifest File
+dependencies:
+  espressif/arduino-esp32:
+    version: ">=3.1.0"
+  idf:
+    version: ">=5.3.0"

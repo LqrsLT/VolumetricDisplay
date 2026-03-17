@@ -1,0 +1,21 @@
+CompileFlags:
+  # Point clangd at the compile_commands.json IDF generates
+  CompilationDatabase: build/
+  # Strip GCC/Xtensa flags that clang doesn't understand
+  Remove:
+    - -mlongcalls
+    - -fno-tree-switch-conversion
+    - -mtext-section-literals
+    - -fstrict-volatile-bitfields
+    - -fno-jump-tables
+    - -mfix-esp32-psram-cache-issue
+    - -mfix-esp32-psram-cache-strategy=*
+    - --param
+    - max-inline-insns-single=*
+  Add:
+    - --target=xtensa-esp32s3-elf
+    - -std=gnu++23
+    - -ferror-limit=0
+
+Diagnostics:
+  UnusedIncludes: None
