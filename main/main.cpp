@@ -1,12 +1,14 @@
+#include "display.h"
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "led_strip.h"
 
-static const char *TAG = "leds";
+static const char *TAG = "volumetric";
 
 #define LED_GPIO GPIO_NUM_1
-#define LED_COUNT 400
+
+static VolumetricDisplay display;
 
 extern "C" void app_main(void) {
   led_strip_config_t cfg = {
@@ -25,14 +27,23 @@ extern "C" void app_main(void) {
   led_strip_handle_t strip;
   ESP_ERROR_CHECK(led_strip_new_rmt_device(&cfg, &rmt, &strip));
 
-  // Start with all LEDs off
-  led_strip_clear(strip);
-  led_strip_refresh(strip);
+  display.init();
+  display.clear();
+  display.render(strip);
 
-  for (int i = 0; i < LED_COUNT; i++) {
-    ESP_LOGI(TAG, "LED %d / %d", i + 1, LED_COUNT);
-    led_strip_set_pixel(strip, i, 0, 0, 255); // blue, full brightness
-    led_strip_refresh(strip);
-    vTaskDelay(pdMS_TO_TICKS(100));
+  ESP_LOGI(TAG, "Volumetric display ready (%d LEDs, %dx%dx%d grid)", LED_COUNT,
+           GRID_X, GRID_Y, GRID_Z);
+
+  for (int z = 0; z < GRID_Z; z++) {
+    display.clear();
+    for (int x = 0; x < GRID_X; x++)
+      for (int y = 0; y < GRID_Y; y++)
+        display.set(x, y, z, {0, 0, 255});
+    display.render(strip);
+    vTaskDelay(pdMS_TO_TICKS(1000));
+  }
+
+  while (true) {
+    vTaskDelay(portMAX_DELAY);
   }
 }
