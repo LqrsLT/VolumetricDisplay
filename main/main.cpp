@@ -1,4 +1,5 @@
 #include "display.h"
+#include "simulations/plane_simulation.h"
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -34,16 +35,9 @@ extern "C" void app_main(void) {
   ESP_LOGI(TAG, "Volumetric display ready (%d LEDs, %dx%dx%d grid)", LED_COUNT,
            GRID_X, GRID_Y, GRID_Z);
 
-  for (int z = 0; z < GRID_Z; z++) {
-    display.clear();
-    for (int x = 0; x < GRID_X; x++)
-      for (int y = 0; y < GRID_Y; y++)
-        display.set(x, y, z, {0, 0, 255});
-    display.render(strip);
-    vTaskDelay(pdMS_TO_TICKS(1000));
-  }
+  PlaneSimulation plane;
 
   while (true) {
-    vTaskDelay(portMAX_DELAY);
+    plane.run(display, strip);
   }
 }
