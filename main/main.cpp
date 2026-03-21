@@ -1,6 +1,7 @@
 #include "display.h"
 #include "simulations/plane_simulation.h"
 #include "simulations/column_simulation.h"
+#include "simulations/rain_simulation.h"
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -38,9 +39,11 @@ extern "C" void app_main(void) {
 
   PlaneSimulation plane;
   ColumnSimulation columns;
+  RainSimulation rain;
 
   while (true) {
     // plane.run(display, strip);
-    columns.run(display, strip);
+    // columns.run(display, strip);
+    rain.run(display, strip);
   }
 }
