@@ -3,6 +3,7 @@
 #include "simulations/column_simulation.h"
 #include "simulations/rain_simulation.h"
 #include "simulations/fire_simulation.h"
+#include "simulations/lava_simulation.h"
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -42,11 +43,13 @@ extern "C" void app_main(void) {
   ColumnSimulation columns;
   RainSimulation rain;
   FireSimulation fire;
+  LavaSimulation lava;
 
   while (true) {
     // plane.run(display, strip);
     // columns.run(display, strip);
     // rain.run(display, strip);
-    fire.run(display, strip);
+    // fire.run(display, strip)
+    lava.run(display, strip);
   }
 }
