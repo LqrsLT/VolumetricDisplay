@@ -6,4 +6,5 @@
 extern std::atomic<int>  g_current_mode;
 extern std::atomic<bool> g_lights_on;
 
+void state_load(void);       // Load persisted mode/on-off from NVS (call before main loop)
 void web_server_start(void);

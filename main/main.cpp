@@ -52,7 +52,8 @@ extern "C" void app_main(void) {
     ColumnSimulation columns;
     Simulation *modes[] = {&aurora, &rain, &fire, &lava, &plane, &columns};
 
-    wifi_init();
+    wifi_init();         // also calls nvs_flash_init
+    state_load();        // restore mode & on/off from flash
     if (wifi_wait_connected(10000)) {
         web_server_start();
     } else {

@@ -2,6 +2,7 @@
 #include "esp_http_server.h"
 #include "esp_log.h"
 #include "mdns.h"
+#include "nvs.h"
 #include <atomic>
 #include <cstdio>
 #include <cstring>
@@ -13,6 +14,30 @@ std::atomic<int>  g_current_mode{0};
 std::atomic<bool> g_lights_on{true};
 
 static constexpr int NUM_MODES = 6;
+
+static void state_save(void) {
+    nvs_handle_t h;
+    if (nvs_open("vdisp", NVS_READWRITE, &h) == ESP_OK) {
+        nvs_set_i8(h, "mode", (int8_t)g_current_mode.load());
+        nvs_set_u8(h, "on",   g_lights_on.load() ? 1u : 0u);
+        nvs_commit(h);
+        nvs_close(h);
+    }
+}
+
+void state_load(void) {
+    nvs_handle_t h;
+    if (nvs_open("vdisp", NVS_READONLY, &h) == ESP_OK) {
+        int8_t mode = 0;
+        uint8_t on  = 1;
+        nvs_get_i8(h, "mode", &mode);
+        nvs_get_u8(h, "on",   &on);
+        nvs_close(h);
+        if (mode >= 0 && mode < NUM_MODES) g_current_mode.store(mode);
+        g_lights_on.store(on != 0);
+        ESP_LOGI("state", "Loaded state: mode=%d on=%d", (int)mode, (int)on);
+    }
+}
 
 // Embedded UI — %d is replaced with the current mode index at request time.
 static const char *HTML_FMT = R"html(<!DOCTYPE html>
@@ -97,6 +122,7 @@ static esp_err_t handle_set_power(httpd_req_t *req) {
         p += 4;
         while (*p == ':' || *p == ' ') p++;
         g_lights_on.store(*p == 't');
+        state_save();
     }
 
     char resp[32];
@@ -125,6 +151,7 @@ static esp_err_t handle_set_mode(httpd_req_t *req) {
         int mode = atoi(p);
         if (mode >= 0 && mode < NUM_MODES) {
             g_current_mode.store(mode);
+            state_save();
         }
     }
 
