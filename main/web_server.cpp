@@ -10,16 +10,18 @@
 
 static const char *TAG = "web";
 
-std::atomic<int>  g_current_mode{0};
-std::atomic<bool> g_lights_on{true};
+std::atomic<int>     g_current_mode{0};
+std::atomic<bool>    g_lights_on{true};
+std::atomic<uint8_t> g_brightness{255};
 
 static constexpr int NUM_MODES = 6;
 
-static void state_save(void) {
+void state_save(void) {
     nvs_handle_t h;
     if (nvs_open("vdisp", NVS_READWRITE, &h) == ESP_OK) {
         nvs_set_i8(h, "mode", (int8_t)g_current_mode.load());
         nvs_set_u8(h, "on",   g_lights_on.load() ? 1u : 0u);
+        nvs_set_u8(h, "bri",  g_brightness.load());
         nvs_commit(h);
         nvs_close(h);
     }
@@ -30,12 +32,15 @@ void state_load(void) {
     if (nvs_open("vdisp", NVS_READONLY, &h) == ESP_OK) {
         int8_t mode = 0;
         uint8_t on  = 1;
+        uint8_t bri = 255;
         nvs_get_i8(h, "mode", &mode);
         nvs_get_u8(h, "on",   &on);
+        nvs_get_u8(h, "bri",  &bri);
         nvs_close(h);
         if (mode >= 0 && mode < NUM_MODES) g_current_mode.store(mode);
         g_lights_on.store(on != 0);
-        ESP_LOGI("state", "Loaded state: mode=%d on=%d", (int)mode, (int)on);
+        g_brightness.store(bri);
+        ESP_LOGI("state", "Loaded state: mode=%d on=%d bri=%d", (int)mode, (int)on, (int)bri);
     }
 }
 

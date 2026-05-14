@@ -36,7 +36,8 @@ public:
     void set(int x, int y, int z, Color c);
 
     // Push the current voxel state to the LED strip.
-    void render(led_strip_handle_t strip) const;
+    // brightness scales every voxel (0 = off, 255 = full).
+    void render(led_strip_handle_t strip, uint8_t brightness = 255) const;
 
 private:
     int col_of[GRID_X][GRID_Y]{};          // col_of[x][y] = column index in spiral order

@@ -62,13 +62,17 @@ void VolumetricDisplay::set(int x, int y, int z, Color c) {
     voxels[x][y][z] = c;
 }
 
-void VolumetricDisplay::render(led_strip_handle_t strip) const {
+void VolumetricDisplay::render(led_strip_handle_t strip, uint8_t brightness) const {
     for (int x = 0; x < GRID_X; x++)
         for (int y = 0; y < GRID_Y; y++)
             for (int z = 0; z < GRID_Z; z++) {
                 int led = xyz_to_led(x, y, z);
                 const Color& c = voxels[x][y][z];
-                led_strip_set_pixel(strip, led, c.r, c.g, c.b);
+                led_strip_set_pixel(strip,
+                                    led,
+                                    (uint16_t)c.r * brightness / 255,
+                                    (uint16_t)c.g * brightness / 255,
+                                    (uint16_t)c.b * brightness / 255);
             }
     led_strip_refresh(strip);
 }
