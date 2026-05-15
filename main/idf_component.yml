@@ -1,8 +1,8 @@
 ## IDF Component Manager Manifest File
+## Note: esp-matter (esp_matter / chip) is provided via EXTRA_COMPONENT_DIRS in
+## the top-level CMakeLists.txt, not through the component manager.
 dependencies:
-  espressif/arduino-esp32:
-    version: ">=3.1.0"
   espressif/led_strip:
     version: ">=2.5.0"
   idf:
-    version: ">=5.3.0"
+    version: ">=5.5.0"
