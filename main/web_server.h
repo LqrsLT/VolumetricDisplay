@@ -2,12 +2,18 @@
 #include <atomic>
 #include <cstdint>
 
-// Current animation mode, shared between the HTTP handler and the main loop.
-// 0=Aurora  1=Rain  2=Fire  3=Lava  4=Plane  5=Columns
-extern std::atomic<int>     g_current_mode;
-extern std::atomic<bool>    g_lights_on;
-extern std::atomic<uint8_t> g_brightness;   // global brightness 0..255, applied in render()
+// Runtime state shared between the HTTP handler, the simulation loop, and the
+// Matter integration. See modes.h for the mode -> name/colour table.
+extern std::atomic<int>      g_current_mode;
+extern std::atomic<bool>     g_lights_on;
+extern std::atomic<uint8_t>  g_brightness;          // 0..255, scales every voxel at render time
 
-void state_load(void);       // Load persisted mode/on-off/brightness from NVS (call before main loop)
-void state_save(void);       // Persist mode/on-off/brightness to NVS
+// Per-scene colours, packed as 0x00RRGGBB. Each recolourable simulation
+// reads its own value at every frame.
+extern std::atomic<uint32_t> g_color_rain;
+extern std::atomic<uint32_t> g_color_plane;
+extern std::atomic<uint32_t> g_color_columns;
+
+void state_load(void);
+void state_save(void);
 void web_server_start(void);

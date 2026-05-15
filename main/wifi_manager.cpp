@@ -14,7 +14,9 @@ static EventGroupHandle_t s_wifi_event_group;
 
 static void on_event(void *, esp_event_base_t base, int32_t id, void *data) {
     if (base == WIFI_EVENT && id == WIFI_EVENT_STA_DISCONNECTED) {
-        ESP_LOGI(TAG, "Disconnected, reconnecting...");
+        auto *ev = static_cast<wifi_event_sta_disconnected_t *>(data);
+        ESP_LOGW(TAG, "Disconnected from \"%s\" (reason %d), reconnecting...",
+                 CONFIG_WIFI_SSID, ev ? ev->reason : -1);
         esp_wifi_connect();
     } else if (base == IP_EVENT && id == IP_EVENT_STA_GOT_IP) {
         auto *ev = static_cast<ip_event_got_ip_t *>(data);

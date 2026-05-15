@@ -1,5 +1,6 @@
 #pragma once
 #include "simulation.h"
+#include "web_server.h"  // g_color_columns
 
 class ColumnSimulation : public Simulation {
     int current_col = 0;
@@ -42,8 +43,14 @@ public:
     void tick(VolumetricDisplay& display) override {
         int x = order_x[current_col];
         int y = order_y[current_col];
+        // Color{a,b,c} maps to GRB on the wire — swap R/G when packing.
+        uint32_t rgb = g_color_columns.load();
+        uint8_t R = (rgb >> 16) & 0xFF;
+        uint8_t G = (rgb >>  8) & 0xFF;
+        uint8_t B =  rgb        & 0xFF;
+        Color c{G, R, B};
         for (int z = 0; z < GRID_Z; z++)
-            display.set(x, y, z, {0, 255, 0});
+            display.set(x, y, z, c);
         current_col++;
     }
 

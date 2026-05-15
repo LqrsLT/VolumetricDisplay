@@ -1,5 +1,6 @@
 #pragma once
 #include "simulation.h"
+#include "web_server.h"  // g_color_rain
 #include <cstdlib>
 
 class RainSimulation : public Simulation {
@@ -33,14 +34,25 @@ public:
                 if (z == NO_DROP && (rand() % 50) == 0)
                     z = GRID_Z - 1;
 
-                // Render: bright head, fading trail above it
+                // Render: bright head, fading trail above it (trail keeps the
+                // ~39% / ~12% ratios of the original 255/100/30 blue.)
                 if (z != NO_DROP) {
+                    // Strip is wired so Color{a,b,c} maps to GRB on the wire:
+                    // Color.r drives the green LED, Color.g the red, Color.b
+                    // the blue. Swap our parsed #RRGGBB into that layout.
+                    uint32_t rgb = g_color_rain.load();
+                    uint8_t R = (rgb >> 16) & 0xFF;
+                    uint8_t G = (rgb >>  8) & 0xFF;
+                    uint8_t B =  rgb        & 0xFF;
+                    Color head   {G, R, B};
+                    Color trail1 {(uint8_t)(G * 100 / 255), (uint8_t)(R * 100 / 255), (uint8_t)(B * 100 / 255)};
+                    Color trail2 {(uint8_t)(G *  30 / 255), (uint8_t)(R *  30 / 255), (uint8_t)(B *  30 / 255)};
                     if (z >= 0 && z < GRID_Z)
-                        display.set(x, y, z,     {0, 0, 255});  // head
+                        display.set(x, y, z, head);
                     if (z + 1 >= 0 && z + 1 < GRID_Z)
-                        display.set(x, y, z + 1, {0, 0, 100});  // trail-1
+                        display.set(x, y, z + 1, trail1);
                     if (z + 2 >= 0 && z + 2 < GRID_Z)
-                        display.set(x, y, z + 2, {0, 0, 30});   // trail-2
+                        display.set(x, y, z + 2, trail2);
                 }
             }
         }

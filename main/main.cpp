@@ -8,6 +8,7 @@
 #include "simulations/simulation.h"
 #include "web_server.h"
 #include "wifi_manager.h"
+#include "matter_handler.h"
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -55,9 +56,12 @@ extern "C" void app_main(void) {
     wifi_init();         // also calls nvs_flash_init
     state_load();        // restore mode & on/off from flash
     if (wifi_wait_connected(10000)) {
+        // Matter must init first — it owns the mDNS stack for its DNS-SD
+        // advertiser. web_server_start() then just adds its _http service.
+        matter_start();
         web_server_start();
     } else {
-        ESP_LOGW(TAG, "WiFi timeout — running without web server (http://volumetric.local unavailable)");
+        ESP_LOGW(TAG, "WiFi timeout — running without web server or Matter");
     }
 
     while (true) {
@@ -75,7 +79,7 @@ extern "C" void app_main(void) {
             if (!g_lights_on.load()) break;
             display.clear();
             sim->tick(display);
-            display.render(strip);
+            display.render(strip, g_brightness.load());
             vTaskDelay(pdMS_TO_TICKS(sim->frame_delay_ms()));
         }
     }
