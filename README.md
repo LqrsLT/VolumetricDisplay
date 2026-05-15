@@ -127,4 +127,3 @@ CMakeLists.txt        top-level build (wires in esp-matter on the Matter branch)
 partitions.csv        custom partition table (Matter branch)
 sdkconfig.defaults    project + Matter build configuration
 ```
-34970112332
