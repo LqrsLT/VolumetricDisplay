@@ -1,6 +1,7 @@
 #pragma once
 #include "simulation.h"
 #include <cstdlib>
+#include <cmath>
 
 // GRB wire order: first arg → green channel, second → red channel.
 // All colors below are written as {g_val, r_val, b_val}.
@@ -14,6 +15,21 @@
 
 class FireSimulation : public Simulation {
     uint8_t heat[GRID_X][GRID_Y][GRID_Z]{};
+
+    // Wandering flame cores in the (x,y) base plane. Cells close to a core
+    // get a brighter base seed; cells far from every core stay dim. Cores
+    // drift each tick so the bright/dark pattern shifts → moving shadows.
+    static constexpr int NUM_CORES = 3;
+    struct Core { float x, y, vx, vy; };
+    Core cores[NUM_CORES]{
+        {GRID_X * 0.25f, GRID_Y * 0.30f, 0.15f, 0.10f},
+        {GRID_X * 0.75f, GRID_Y * 0.50f, -0.12f, 0.18f},
+        {GRID_X * 0.50f, GRID_Y * 0.80f, 0.10f, -0.14f},
+    };
+
+    static float frand(float lo, float hi) {
+        return lo + (hi - lo) * (rand() / (float)RAND_MAX);
+    }
 
     // h=0   → black
     // h=10  → dark red start
@@ -50,10 +66,43 @@ public:
     }
 
     void tick(VolumetricDisplay& display) override {
-        // Seed base: 90–140 keeps palette in red/orange, no yellow
-        for (int x = 0; x < GRID_X; x++)
-            for (int y = 0; y < GRID_Y; y++)
-                heat[x][y][0] = 90 + rand() % 50;
+        // Drift cores, bounce off edges, occasional velocity jitter so the
+        // pattern never settles into a predictable loop.
+        for (auto& c : cores) {
+            c.x += c.vx;
+            c.y += c.vy;
+            if (c.x < 0)          { c.x = 0;          c.vx = -c.vx; }
+            if (c.x > GRID_X - 1) { c.x = GRID_X - 1; c.vx = -c.vx; }
+            if (c.y < 0)          { c.y = 0;          c.vy = -c.vy; }
+            if (c.y > GRID_Y - 1) { c.y = GRID_Y - 1; c.vy = -c.vy; }
+            c.vx += frand(-0.05f, 0.05f);
+            c.vy += frand(-0.05f, 0.05f);
+            // Clamp speed so cores don't run away.
+            if (c.vx >  0.30f) c.vx =  0.30f;
+            if (c.vx < -0.30f) c.vx = -0.30f;
+            if (c.vy >  0.30f) c.vy =  0.30f;
+            if (c.vy < -0.30f) c.vy = -0.30f;
+        }
+
+        // Seed base: low ambient + bright bonus near nearest core.
+        // Ambient ~40 keeps a faint glow everywhere; bonus up to ~140 makes
+        // hotspots peak around 180 → bright orange near a core, dim red far
+        // from any core. Result: dark/bright patches that move = shadows.
+        for (int x = 0; x < GRID_X; x++) {
+            for (int y = 0; y < GRID_Y; y++) {
+                float best = 1e9f;
+                for (const auto& c : cores) {
+                    float dx = c.x - x, dy = c.y - y;
+                    float d2 = dx * dx + dy * dy;
+                    if (d2 < best) best = d2;
+                }
+                // Falloff radius ~3 cells.
+                float bonus = 140.0f * expf(-best / 9.0f);
+                int v = 40 + (int)bonus + (rand() % 15);
+                if (v > 200) v = 200;
+                heat[x][y][0] = (uint8_t)v;
+            }
+        }
 
         for (int z = 1; z < GRID_Z; z++) {
             // Survival probability per level (out of 100):
