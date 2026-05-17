@@ -392,7 +392,7 @@ static endpoint_t *create_color_mode_endpoint(node_t *node, int mode, bool on, u
     extended_color_light::config_t cfg;
     cfg.on_off.on_off                     = on;
     cfg.level_control.current_level       = level;
-    cfg.level_control.on_level            = level;
+    cfg.level_control.on_level            = nullable<uint8_t>();
     cfg.color_control.color_mode          = kColorModeXY;
     cfg.color_control.enhanced_color_mode = kColorModeXY;
     uint16_t x, y;
@@ -417,7 +417,7 @@ static endpoint_t *create_plain_mode_endpoint(node_t *node, bool on, uint8_t lev
     dimmable_light::config_t cfg;
     cfg.on_off.on_off               = on;
     cfg.level_control.current_level = level;
-    cfg.level_control.on_level      = level;
+    cfg.level_control.on_level      = nullable<uint8_t>();
     return dimmable_light::create(node, &cfg, ENDPOINT_FLAG_NONE, nullptr);
 }
 
@@ -436,7 +436,10 @@ void matter_start(void) {
     dimmable_light::config_t light_cfg;
     light_cfg.on_off.on_off               = g_lights_on.load();
     light_cfg.level_control.current_level = level;
-    light_cfg.level_control.on_level      = level;
+    // Null OnLevel — otherwise CurrentLevel snaps back to this value every
+    // time OnOff transitions 0->1, which makes switching scenes look like a
+    // brightness reset.
+    light_cfg.level_control.on_level      = nullable<uint8_t>();
 
     endpoint_t *main_ep = dimmable_light::create(node, &light_cfg, ENDPOINT_FLAG_NONE, nullptr);
     if (!main_ep) {
