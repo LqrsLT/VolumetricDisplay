@@ -31,6 +31,7 @@ ModeInfo MODES[NUM_MODES] = {
     { "Lava",    nullptr           },
     { "Plane",   &g_color_plane    },
     { "Columns", &g_color_columns  },
+    { "Flame",   nullptr           },
 };
 
 // ---- Persistence --------------------------------------------------------------------------------

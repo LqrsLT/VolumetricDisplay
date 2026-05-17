@@ -2,6 +2,7 @@
 #include "simulations/aurora_simulation.h"
 #include "simulations/column_simulation.h"
 #include "simulations/fire_simulation.h"
+#include "simulations/flame_simulation.h"
 #include "simulations/lava_simulation.h"
 #include "simulations/plane_simulation.h"
 #include "simulations/rain_simulation.h"
@@ -44,14 +45,15 @@ extern "C" void app_main(void) {
     ESP_LOGI(TAG, "Volumetric display ready (%d LEDs, %dx%dx%d grid)", LED_COUNT, GRID_X, GRID_Y, GRID_Z);
 
     // Simulations — order must match mode indices in web_server.h:
-    // 0=Aurora  1=Rain  2=Fire  3=Lava  4=Plane  5=Columns
+    // 0=Aurora  1=Rain  2=Fire  3=Lava  4=Plane  5=Columns  6=Flame
     AuroraSimulation aurora;
     RainSimulation rain;
     FireSimulation fire;
     LavaSimulation lava;
     PlaneSimulation plane;
     ColumnSimulation columns;
-    Simulation *modes[] = {&aurora, &rain, &fire, &lava, &plane, &columns};
+    FlameSimulation flame;
+    Simulation *modes[] = {&aurora, &rain, &fire, &lava, &plane, &columns, &flame};
 
     wifi_init();         // also calls nvs_flash_init
     state_load();        // restore mode & on/off from flash

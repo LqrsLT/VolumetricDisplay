@@ -14,5 +14,5 @@ struct ModeInfo {
     std::atomic<uint32_t> *color;
 };
 
-constexpr int NUM_MODES = 6;
+constexpr int NUM_MODES = 7;
 extern ModeInfo MODES[NUM_MODES];
