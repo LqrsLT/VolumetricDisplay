@@ -5,8 +5,10 @@ frame, driven by an **ESP32-S3**. It runs seven animated 3D simulations and is c
 from **Google Home over Matter** or from a small web page on the local network.
 
 <!-- video: the display in the dark -->
+https://github.com/user-attachments/assets/66984ec4-a24d-407f-8a52-7550b973e7b9
 
 <!-- video: the same run with the lights on -->
+https://github.com/user-attachments/assets/44a23936-78e0-4c2f-84ec-19a55c69c799
 
 Both clips run the same sequence: off, then Fire, then Aurora, then off.
 
