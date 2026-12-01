@@ -4,6 +4,8 @@ A 3D LED display: 400 WS2812 LEDs arranged as an **8 × 10 × 5 grid of voxels**
 frame, driven by an **ESP32-S3**. It runs seven animated 3D simulations and is controlled
 from **Google Home over Matter** or from a small web page on the local network.
 
+More of my projects are on [larstokkie.com](https://larstokkie.com).
+
 <!-- video: the display in the dark -->
 https://github.com/user-attachments/assets/66984ec4-a24d-407f-8a52-7550b973e7b9
 
